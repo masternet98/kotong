@@ -97,19 +97,28 @@ th { font-size: .85rem; color: var(--text-2); background: var(--surface-2); bord
 
   /* ---------- 소리 (파일 없이 브라우저가 만든다) ---------- */
   var AC = null;
+  // 브라우저는 사용자가 누른 순간에만 소리를 허락한다. 누를 때마다 오디오를 만들고 깨운다(잠자거나 끊긴 상태 포함).
+  function wake() {
+    try {
+      AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+      if (AC.state !== "running") AC.resume();
+    } catch (e) { /* 소리를 못 내는 환경 */ }
+  }
+  ["pointerdown", "touchend", "keydown", "click"].forEach(function (ev) { document.addEventListener(ev, wake, true); });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && AC) wake(); });
   function beep(freq, dur, type, vol, when) {
     if (!opt.snd) return;
     try {
-      AC = AC || new (window.AudioContext || window.webkitAudioContext)();
-      if (AC.state === "suspended") AC.resume();
-      var o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + (when || 0);
+      wake();
+      if (!AC) return;
+      var o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + 0.01 + (when || 0);
       o.type = type || "sine"; o.frequency.value = freq;
       g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.2, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
       o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + dur + 0.02);
     } catch (e) { /* 소리를 못 내는 환경이면 조용히 넘어간다 */ }
   }
   var SND = {
-    tick: function (n) { beep(n % 2 ? 1250 : 850, 0.05, "square", 0.07); },          // 띡 · 똑
+    tick: function (n) { beep(n % 2 ? 1100 : 760, 0.09, "triangle", 0.3); },          // 띡 · 똑
     ok: function () { beep(880, 0.09, "sine", 0.2); beep(1320, 0.16, "sine", 0.2, 0.09); },
     bad: function () { beep(170, 0.3, "sawtooth", 0.16); },
     done: function () { beep(660, 0.1, "sine", 0.18); beep(880, 0.1, "sine", 0.18, 0.1); beep(1320, 0.22, "sine", 0.18, 0.2); }
