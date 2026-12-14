@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>회귀계수 검정과 해석 · 답안 쓰는 법</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1c2430;--sub:#5d6878;--line:#dfe3ea;--acc:#1d4ed8;--ok:#0f766e;--no:#b45309;--warn:#b91c1c;--soft:#eef3ff;--okbg:#e7f6f3;--nobg:#fdf3e3;--mono:#f1f3f7}
+@media(prefers-color-scheme:dark){:root{--bg:#12161c;--card:#1b212b;--ink:#e8ecf2;--sub:#9aa5b5;--line:#2e3744;--acc:#8fb0ff;--ok:#5fd0c0;--no:#f2b866;--warn:#ff9090;--soft:#1f2a44;--okbg:#14302d;--nobg:#3a2c14;--mono:#232b37}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 -apple-system,"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:720px;margin:0 auto;padding:16px 14px 60px}
+h1{font-size:1.45rem;line-height:1.35;margin:8px 0 4px}
+.lead{color:var(--sub);margin:0 0 14px}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+nav a{font-size:.85rem;text-decoration:none;color:var(--acc);background:var(--soft);padding:5px 10px;border-radius:999px}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 14px}
+h2{font-size:1.13rem;margin:0 0 8px;line-height:1.4}
+h2 small{display:block;font-size:.8rem;font-weight:600;color:var(--sub)}
+p{margin:6px 0}
+ul,ol{margin:6px 0;padding-left:1.25em}
+li{margin:3px 0}
+.f{font-family:ui-monospace,Consolas,"D2Coding",monospace;background:var(--mono);border-radius:8px;padding:8px 10px;margin:8px 0;font-size:.93rem;line-height:1.6}
+.ans{border-left:4px solid var(--acc);background:var(--soft);border-radius:0 10px 10px 0;padding:9px 12px;margin:9px 0}
+.ans b:first-child{display:block;font-size:.78rem;color:var(--acc);letter-spacing:.02em}
+.tag{display:inline-block;font-size:.8rem;font-weight:700;padding:2px 9px;border-radius:999px;vertical-align:middle}
+.rej{color:var(--ok);background:var(--okbg)}
+.keep{color:var(--no);background:var(--nobg)}
+.warn{color:var(--warn);font-weight:700}
+.tw{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--mono);white-space:nowrap}
+td.n{white-space:nowrap}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{counter-increment:s;position:relative;padding:7px 0 7px 38px;border-bottom:1px dashed var(--line)}
+.steps li:last-child{border-bottom:0}
+.steps li:before{content:counter(s);position:absolute;left:0;top:8px;width:26px;height:26px;border-radius:50%;background:var(--acc);color:var(--card);font-weight:700;font-size:.9rem;display:grid;place-items:center}
+.foot{color:var(--sub);font-size:.82rem;text-align:center;margin-top:18px}
+</style>
+</head>
+<body>
+<main>
+<h1>회귀계수 검정과 해석<br>답안 쓰는 법</h1>
+<p class="lead">묻는 것은 하나예요. <b>"이 X가 Y에 정말 영향을 주는가 (기울기가 0이 아닌가)"</b></p>
+<nav>
+<a href="#s0">5단계</a><a href="#e1">① 유의</a><a href="#e2">② 유의 아님</a><a href="#e3">③ 다중회귀</a><a href="#e4">④ 가변수</a><a href="#e5">⑤ 상호작용</a><a href="#e6">⑥ 로그</a><a href="#sas">SAS 읽기</a><a href="#bad">자주 틀림</a><a href="#tpl">답안 틀</a>
+</nav>
+
+<section id="s0">
+<h2>답안의 5단계 <small>어떤 문제든 이 순서로 씁니다</small></h2>
+<ol class="steps">
+<li><b>가설</b><div class="f">H₀: β₁ = 0 (X는 Y와 선형 관계가 없다)<br>H₁: β₁ ≠ 0</div></li>
+<li><b>검정통계량</b><div class="f">t = β̂₁ ÷ SE(β̂₁)<br>df = n − k − 1 (k = 독립변수 개수)<br>단순회귀는 df = n − 2</div></li>
+<li><b>판단</b><br>p값 &lt; α(보통 0.05)이면 기각. 또는 |t| &gt; 임계값이면 기각.</li>
+<li><b>결론</b><br>"유의수준 5%에서 H₀를 기각한다 / 기각하지 못한다"</li>
+<li><b>해석</b><br>"X가 1단위 증가하면 Y는 평균 β̂₁만큼 증가(감소)한다" — <b>단위를 꼭 붙입니다.</b></li>
+</ol>
+<p><span class="tag rej">기각</span> = 유의하다 = 영향이 있다고 본다<br><span class="tag keep">기각 못함</span> = 유의하지 않다 = 증거가 부족하다</p>
+</section>
+
+<section id="e1">
+<h2>예시 ① 유의한 경우 <span class="tag rej">기각</span><small>단순회귀 · 광고비(백만원) → 매출(백만원)</small></h2>
+<div class="f">n = 30, β̂₁ = 2.5, SE = 0.5<br>t = 2.5 ÷ 0.5 = 5.0<br>df = 28, 임계값 2.048</div>
+<p>|5.0| &gt; 2.048 (p &lt; 0.001) → <b>H₀ 기각</b></p>
+<div class="ans"><b>답안</b>유의수준 5%에서 광고비는 매출에 통계적으로 유의한 영향을 미친다. 광고비가 1백만원 늘면 매출은 평균 2.5백만원 증가한다.</div>
+<p><b>신뢰구간으로도 같은 결론</b></p>
+<div class="f">2.5 ± 2.048 × 0.5 = (1.48, 3.52)</div>
+<p>95% 신뢰구간이 <b>0을 포함하지 않으면</b> 기각입니다.</p>
+</section>
+
+<section id="e2">
+<h2>예시 ② 유의하지 않은 경우 <span class="tag keep">기각 못함</span><small>통근시간(분) → 직무만족(점)</small></h2>
+<div class="f">n = 25, β̂₁ = −0.03, SE = 0.02<br>t = −0.03 ÷ 0.02 = −1.5<br>df = 23, 임계값 2.069, p ≈ 0.15</div>
+<p>|−1.5| &lt; 2.069 → <b>H₀ 기각 못함</b></p>
+<div class="ans"><b>답안</b>유의수준 5%에서 통근시간이 직무만족에 영향을 준다는 증거가 충분하지 않다.</div>
+<p><span class="warn">주의</span> "영향이 없다"고 쓰면 틀려요. "있다고 볼 근거가 부족하다"가 맞습니다. 이때는 계수 크기(−0.03)도 해석하지 않습니다.</p>
+</section>
+
+<section id="e3">
+<h2>예시 ③ 다중회귀 <small>핵심 표현: "다른 변수가 일정할 때"</small></h2>
+<div class="f">연봉(만원) = 1200 + 150·교육년수 + 80·경력<br>n = 50, k = 2, df = 47, 임계값 약 2.01</div>
+<div class="tw"><table>
+<tr><th>변수</th><th>계수</th><th>SE</th><th>t</th><th>p</th><th>판단</th></tr>
+<tr><td class="n">교육년수</td><td>150</td><td>40</td><td>3.75</td><td>0.0005</td><td class="n"><span class="tag rej">기각</span></td></tr>
+<tr><td class="n">경력</td><td>80</td><td>50</td><td>1.60</td><td>0.12</td><td class="n"><span class="tag keep">기각 못함</span></td></tr>
+</table></div>
+<div class="ans"><b>답안 (교육)</b><u>경력이 같을 때</u>, 교육년수가 1년 늘면 연봉은 평균 150만원 증가한다.</div>
+<div class="ans"><b>답안 (경력)</b>교육년수를 통제하면 경력의 효과는 유의하지 않다.</div>
+<p>"다른 변수가 일정할 때(통제했을 때)"가 빠지면 다중회귀 해석이 아닙니다.</p>
+</section>
+
+<section id="e4">
+<h2>예시 ④ 가변수(더미) <span class="tag rej">기각</span><small>성별: 남 = 1, 여 = 0</small></h2>
+<div class="f">계수 300, SE 120<br>t = 300 ÷ 120 = 2.5, p ≈ 0.016</div>
+<div class="ans"><b>답안</b>다른 조건이 같을 때 남성은 <u>여성(기준집단)보다</u> 연봉이 평균 300만원 높다.</div>
+<p>"1단위 증가"가 아니라 <b>기준집단과의 평균 차이</b>로 씁니다. 범주가 m개면 가변수는 m − 1개입니다.</p>
+</section>
+
+<section id="e5">
+<h2>예시 ⑤ 상호작용항 <small>묻는 것: 집단마다 기울기가 다른가</small></h2>
+<div class="f">Ŷ = 10 + 2X + 3D + 1.5·X·D (D = 0 또는 1)<br>D = 0 집단 기울기: 2<br>D = 1 집단 기울기: 2 + 1.5 = 3.5</div>
+<p>상호작용 계수(1.5)의 H₀는 "두 집단의 기울기가 같다"입니다.</p>
+<div class="ans"><b>답안 (기각일 때)</b>X의 효과는 집단에 따라 다르다. D = 1 집단에서 X가 Y에 미치는 효과가 1.5만큼 더 크다.</div>
+<p>기각하지 못하면 "기울기가 다르다는 증거가 부족하다"로 씁니다.</p>
+</section>
+
+<section id="e6">
+<h2>예시 ⑥ 로그변환 <small>로그가 붙은 쪽이 % 로 바뀝니다</small></h2>
+<div class="tw"><table>
+<tr><th>모형</th><th>계수</th><th>해석</th></tr>
+<tr><td class="n">ln Y ~ ln X</td><td>0.8</td><td>X가 1% 늘면 Y는 0.8% 증가 (탄력성)</td></tr>
+<tr><td class="n">ln Y ~ X</td><td>0.05</td><td>X가 1단위 늘면 Y는 약 5% 증가 (계수 × 100)</td></tr>
+<tr><td class="n">Y ~ ln X</td><td>200</td><td>X가 1% 늘면 Y는 2단위 증가 (계수 ÷ 100)</td></tr>
+</table></div>
+<p>검정 방법(t, p값, 기각 판단)은 똑같고, <b>해석 문장만</b> 달라집니다.</p>
+</section>
+
+<section id="sas">
+<h2>SAS 출력에서 읽는 법</h2>
+<div class="tw"><table>
+<tr><th>출력 이름</th><th>뜻</th></tr>
+<tr><td class="n">Parameter Estimate</td><td>계수 (β̂)</td></tr>
+<tr><td class="n">Standard Error</td><td>표준오차 (SE)</td></tr>
+<tr><td class="n">t Value</td><td>t = 계수 ÷ SE</td></tr>
+<tr><td class="n">Pr &gt; |t|</td><td>그 변수의 p값</td></tr>
+<tr><td class="n">Pr &gt; F</td><td>모형 전체의 p값 (분산분석표)</td></tr>
+</table></div>
+<ul>
+<li><b>F검정</b>: 변수 중 하나라도 쓸모 있는가 (H₀: 모든 기울기 = 0)</li>
+<li><b>t검정</b>: 이 변수 하나가 쓸모 있는가 (H₀: βⱼ = 0)</li>
+<li>단순회귀에서는 F = t² 이라 결론이 같습니다.</li>
+</ul>
+</section>
+
+<section id="bad">
+<h2>자주 틀리는 것</h2>
+<ul>
+<li>기각 못함을 "영향이 없다"로 쓰기 → <b>"증거가 부족하다"</b></li>
+<li>다중회귀에서 "다른 변수가 일정할 때"를 빼먹기</li>
+<li>해석에 단위를 안 붙이기 (만원, 점, % …)</li>
+<li>절편(β₀)은 "X가 모두 0일 때 Y의 평균". X = 0이 현실에 없으면 의미를 두지 않습니다.</li>
+<li>통계적으로 유의해도 계수가 아주 작으면 실질적 중요성은 낮을 수 있습니다.</li>
+<li>계수 크기끼리 비교는 단위가 달라서 안 됩니다 → <b>표준화 계수</b>로 비교</li>
+<li>R²는 "모형이 Y 변동의 몇 %를 설명하는가". 계수가 유의한지와는 다른 이야기입니다.</li>
+<li>유의하다고 곧 인과관계는 아닙니다 (누락변수가 있을 수 있음).</li>
+</ul>
+</section>
+
+<section id="tpl">
+<h2>그대로 쓰는 답안 틀</h2>
+<div class="ans"><b>기각일 때</b>H₀: β₁ = 0, H₁: β₁ ≠ 0. 검정통계량 t = ○○ (df = ○○), p값 = ○○로 유의수준 0.05보다 작으므로 귀무가설을 기각한다. 따라서 (다른 변수가 일정할 때) X가 1단위 증가하면 Y는 평균 ○○(단위) 증가한다고 볼 수 있다.</div>
+<div class="ans"><b>기각 못할 때</b>H₀: β₁ = 0, H₁: β₁ ≠ 0. 검정통계량 t = ○○ (df = ○○), p값 = ○○로 유의수준 0.05보다 크므로 귀무가설을 기각하지 못한다. 따라서 X가 Y에 영향을 준다는 통계적 증거가 부족하다.</div>
+</section>
+
+<p class="foot">기초통계 기말 대비 · 예시 숫자는 설명용으로 만든 것</p>
+</main>
+</body>
+</html>
