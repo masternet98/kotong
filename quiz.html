@@ -127,7 +127,7 @@ th { font-size: .85rem; color: var(--text-2); background: var(--surface-2); bord
   var piece = function (it, v) { return it.text ? esc(v) : SVG[v]; };
   function chips() {
     var chip = function (k, v, label, on) { return '<button class="btn" type="button" data-k="' + k + '" data-v="' + v + '" aria-pressed="' + (on == null ? String(opt[k]) === String(v) : on) + '">' + label + "</button>"; };
-    $("#bar-ch").innerHTML = '<span class="muted">범위</span>' + chip("ch", "exam", "10~14장") + [10, 11, 12, 13, 14].map(function (n) { return chip("ch", n, n + "장"); }).join("") + chip("ch", "all", "9장 포함") + chip("star", !opt.star, "⭐ 꼭 외울 것만", opt.star);
+    $("#bar-ch").innerHTML = '<span class="muted">범위</span>' + chip("ch", "exam", "10~14장") + [9, 10, 11, 12, 13, 14].map(function (n) { return chip("ch", n, n + "장"); }).join("") + chip("ch", "all", "전체 9~14장") + chip("star", !opt.star, "⭐ 꼭 외울 것만", opt.star);
     $("#bar-opt").innerHTML = '<span class="muted">제한 시간</span>' + [[10, "10초"], [15, "15초"], [20, "20초"], [0, "없음"]].map(function (x) { return chip("sec", x[0], x[1]); }).join("") + chip("snd", !opt.snd, opt.snd ? "🔊 소리 켬" : "🔇 소리 끔", opt.snd) + '<span class="spacer"></span><button class="btn primary" type="button" id="again">🔀 다시 섞기</button>';
   }
   function setup() {
