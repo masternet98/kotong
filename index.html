@@ -8,17 +8,10 @@
 <style>body{margin:0;font:16px/1.6 -apple-system,"Malgun Gothic",sans-serif;display:grid;place-items:center;min-height:100vh;color:#7a8494;background:#f6f7f9}@media(prefers-color-scheme:dark){body{background:#12161c}}</style>
 </head>
 <body>
-<p id="msg">불러오는 중…</p>
+<p>불러오는 중… <a href="quiz.html">안 넘어가면 여기를 누르세요</a></p>
 <script>
-// 열 때마다 최신 quiz.html을 새로 받아 와서 그 자리에 그린다(브라우저·GitHub Pages 캐시를 건너뛴다).
-(function () {
-  var url = "quiz.html?v=" + Date.now();
-  fetch(url, { cache: "no-store" })
-    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
-    .then(function (html) { document.open(); document.write(html); document.close(); })
-    .catch(function () { location.replace(url); });
-})();
+// 열 때마다 최신 quiz.html로 넘어간다(주소 뒤 숫자가 매번 달라 캐시를 건너뛴다).
+location.replace("quiz.html?v=" + Date.now());
 </script>
-<noscript><a href="quiz.html">공식 뇌새김 열기</a></noscript>
 </body>
 </html>
